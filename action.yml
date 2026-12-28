@@ -1,0 +1,39 @@
+name: VersionBell
+description: Sends the lock files and SBOMs of a repository to VersionBell and, if you want, stops a release that needs an urgent update.
+author: VersionBell
+branding:
+  icon: bell
+  color: yellow
+inputs:
+  api-key:
+    description: An API key of VersionBell, from the secrets of the repository. It has to send inventories, and with fail-on also to read.
+    required: true
+  system:
+    description: The name of the application in VersionBell. Without it, the name of the repository.
+    default: ""
+  files:
+    description: The lock files and SBOMs to send, one path on each line. In it * stands for any text up to the next slash, ** for any folders. Without it, those in the top folder and up to four folders below it.
+    default: ""
+  dev:
+    description: false leaves out the packages that are only for development.
+    default: "true"
+  fail-on:
+    description: P1 fails the job when a package has to be updated today, P2 also when it can wait until the end of the week. Without it, no finding fails the job.
+    default: ""
+  url:
+    description: The address of VersionBell.
+    default: https://versionbell.com
+outputs:
+  packages:
+    description: How many packages were sent.
+  opened:
+    description: How many findings this list opened. A finding is one vulnerability in one package. Empty while a long list is still being compared.
+  resolved:
+    description: How many findings this list resolved. Empty while a long list is still being compared.
+  urgent:
+    description: How many packages have to be updated in the time that fail-on sets. Empty without fail-on.
+  page:
+    description: The address of the application's page in VersionBell.
+runs:
+  using: node24
+  main: index.mjs

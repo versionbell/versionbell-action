@@ -1,0 +1,38 @@
+name: Release
+
+# A tag such as v1.0.0 releases that version, and moves v1 to it: that is the one most people write in their workflows.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions: {}
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+    permissions:
+      contents: read
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The tag has the version that the action says, and what is new in it is its part of CHANGELOG.md.
+      - run: |
+          grep -qx "export const VERSION = \"${GITHUB_REF_NAME#v}\";" index.mjs
+          awk -v version="## ${GITHUB_REF_NAME#v}" '/^## / { on = $0 == version; next } on' CHANGELOG.md > notes.md
+          grep -q . notes.md
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "${GITHUB_REF_NAME#v}" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          major="tags/${GITHUB_REF_NAME%%.*}"
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/$major" --field sha="$GITHUB_SHA" --field force=true ||
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" --field ref="refs/$major" --field sha="$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
