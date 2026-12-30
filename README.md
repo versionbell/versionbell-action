@@ -13,7 +13,7 @@ Sends the lock files of a repository to [VersionBell](https://versionbell.com) e
 
 ## Set it up
 
-1. [Open an account](https://versionbell.com/sign-up), free for one system, and confirm your address with the link in the first email. On [this page](https://versionbell.com/add?how=ci) give the application a name and press **Make the key**. For more than one repository, first tick **Several repositories will use this key**. The key sends lists and can read nothing. The job that the page then shows does the same as the one below: you need only one of them.
+1. [Open an account](https://versionbell.com/sign-up), free for 3 systems, and confirm your address with the link in the first email. On [this page](https://versionbell.com/add?how=ci) give the application a name and press **Make the key**. For more than one repository, first tick **Several repositories will use this key**. The key sends lists and can read nothing. The job that the page then shows does the same as the one below: you need only one of them.
 2. Save the key in the repository, under **Settings › Secrets and variables › Actions › New repository secret**, with the name `VERSIONBELL_API_KEY`.
 3. Add this file as `.github/workflows/versionbell.yml`, with the branch you release from:
 
